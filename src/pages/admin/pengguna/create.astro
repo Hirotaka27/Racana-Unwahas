@@ -1,0 +1,36 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import UserForm from '../../../components/admin/UserForm.astro';
+import { hashPassword } from '../../../lib/auth';
+import { createUser } from '../../../lib/db';
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const input = {
+    name: String(form.get('name') ?? '').trim(),
+    email: String(form.get('email') ?? '').trim().toLowerCase(),
+    role: String(form.get('role') ?? 'editor').trim() === 'admin' ? 'admin' : 'editor',
+    password: String(form.get('password') ?? ''),
+  };
+
+  if (!input.name || !input.email || input.password.length < 6) {
+    error = 'Nama, email, dan password minimal 6 karakter wajib diisi.';
+  } else {
+    try {
+      const passwordHash = await hashPassword(input.password);
+      await createUser(input, passwordHash);
+      return Astro.redirect('/admin/pengguna?created=1');
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Gagal membuat pengguna.';
+      error = message.includes('Duplicate') ? 'Email sudah digunakan.' : message;
+    }
+  }
+}
+---
+
+<AdminLayout title="Tambah Pengguna" subtitle="Buat akun baru untuk mengakses dashboard admin." active="pengguna">
+  <a slot="actions" class="btn btn-outline" href="/admin/pengguna">Kembali</a>
+  <UserForm action="/admin/pengguna/create" error={error} submitLabel="Buat Pengguna" />
+</AdminLayout>

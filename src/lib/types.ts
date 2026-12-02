@@ -47,3 +47,21 @@ export type AgendaInput = Omit<Agenda, 'id' | 'created_at'>;
 export type TransactionInput = Omit<Transaction, 'id' | 'created_at'>;
 
 export type Resource = 'anggota' | 'berita' | 'agenda' | 'keuangan';
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  password_hash: string;
+  role: string;
+  created_at?: string;
+}
+
+export type SafeUser = Omit<User, 'password_hash'>;
+
+export interface UserInput {
+  name: string;
+  email: string;
+  role: string;
+  password?: string;
+}

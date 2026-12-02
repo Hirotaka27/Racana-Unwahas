@@ -1,0 +1,60 @@
+---
+import type { SafeUser } from '../../lib/types';
+
+interface Props {
+  action: string;
+  user?: SafeUser | null;
+  error?: string;
+  submitLabel?: string;
+}
+
+const { action, user = null, error = '', submitLabel = 'Simpan Pengguna' } = Astro.props;
+const isEdit = Boolean(user);
+---
+
+{error && <div class="alert alert-error">{error}</div>}
+
+<form class="admin-card admin-form" method="POST" action={action}>
+  <div class="form-grid">
+    <div class="field">
+      <label for="name">Nama Lengkap</label>
+      <input id="name" name="name" required value={user?.name ?? ''} placeholder="Nama pengguna" />
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required value={user?.email ?? ''} placeholder="nama@racana.local" />
+    </div>
+
+    <div class="field">
+      <label for="role">Role</label>
+      <select id="role" name="role">
+        {[
+          { value: 'admin', label: 'Admin (akses penuh)' },
+          { value: 'editor', label: 'Editor (tanpa kelola pengguna)' },
+        ].map((r) => (
+          <option value={r.value} selected={(user?.role ?? 'admin') === r.value}>{r.label}</option>
+        ))}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="password">{isEdit ? 'Password Baru' : 'Password'}</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        required={!isEdit}
+        minlength="6"
+        autocomplete="new-password"
+        placeholder={isEdit ? 'Kosongkan jika tidak diubah' : 'Minimal 6 karakter'}
+      />
+      {isEdit && <span class="hint">Biarkan kosong jika password tidak diubah.</span>}
+    </div>
+  </div>
+
+  <div class="form-footer">
+    <button class="btn btn-green" type="submit">{submitLabel}</button>
+    <a class="btn btn-outline" href="/admin/pengguna">Batal</a>
+  </div>
+</form>

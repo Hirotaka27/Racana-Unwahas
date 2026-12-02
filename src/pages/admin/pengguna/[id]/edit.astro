@@ -1,0 +1,42 @@
+---
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import UserForm from '../../../../components/admin/UserForm.astro';
+import { hashPassword } from '../../../../lib/auth';
+import { getUserById, updateUser } from '../../../../lib/db';
+
+const { id } = Astro.params;
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const password = String(form.get('password') ?? '');
+  const input = {
+    name: String(form.get('name') ?? '').trim(),
+    email: String(form.get('email') ?? '').trim().toLowerCase(),
+    role: String(form.get('role') ?? 'editor').trim() === 'admin' ? 'admin' : 'editor',
+    password,
+  };
+
+  if (!input.name || !input.email || (password && password.length < 6)) {
+    error = 'Nama dan email wajib diisi. Password baru minimal 6 karakter.';
+  } else if (id) {
+    try {
+      const passwordHash = password ? await hashPassword(password) : undefined;
+      await updateUser(id, input, passwordHash);
+      return Astro.redirect('/admin/pengguna?updated=1');
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Gagal memperbarui pengguna.';
+      error = message.includes('Duplicate') ? 'Email sudah digunakan.' : message;
+    }
+  }
+}
+
+const user = id ? await getUserById(id) : null;
+if (!user) return Astro.redirect('/admin/pengguna');
+---
+
+<AdminLayout title="Edit Pengguna" subtitle={`Perbarui akun ${user.name}.`} active="pengguna">
+  <a slot="actions" class="btn btn-outline" href="/admin/pengguna">Kembali</a>
+  <UserForm action={`/admin/pengguna/${user.id}/edit`} user={user} error={error} submitLabel="Simpan Perubahan" />
+</AdminLayout>

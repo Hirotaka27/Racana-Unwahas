@@ -18,7 +18,10 @@ const nav = [
   { href: '/admin/berita', label: 'Berita', icon: 'newspaper', key: 'berita' },
   { href: '/admin/agenda', label: 'Agenda', icon: 'calendar', key: 'agenda' },
   { href: '/admin/keuangan', label: 'Keuangan', icon: 'wallet', key: 'keuangan' },
+  { href: '/admin/pengguna', label: 'Pengguna', icon: 'shield', key: 'pengguna' },
 ];
+
+const user = Astro.locals.user;
 ---
 
 <!doctype html>
@@ -53,6 +56,18 @@ const nav = [
         </nav>
 
         <div class="admin-sidebar-foot">
+          {user && (
+            <div class="admin-user">
+              <span class="admin-avatar">{user.name.slice(0, 1).toUpperCase()}</span>
+              <span class="admin-user-text">
+                <strong>{user.name}</strong>
+                <small>{user.role}</small>
+              </span>
+              <form method="POST" action="/logout">
+                <button type="submit" title="Keluar">Keluar</button>
+              </form>
+            </div>
+          )}
           <a href="/"><Icon name="arrow-right" size={14} /> Kembali ke situs</a>
         </div>
       </aside>

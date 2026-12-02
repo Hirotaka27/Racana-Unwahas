@@ -9,8 +9,11 @@ import type {
   MemberInput,
   News,
   NewsInput,
+  SafeUser,
   Transaction,
   TransactionInput,
+  User,
+  UserInput,
 } from './types';
 
 const env = import.meta.env as Record<string, string | undefined>;
@@ -224,6 +227,94 @@ export async function updateTransaction(id: string, input: TransactionInput): Pr
 
 export async function deleteTransaction(id: string): Promise<void> {
   await query('DELETE FROM transactions WHERE id = ?', [id]);
+}
+
+/* ------------------------------- Users ------------------------------- */
+
+export async function getUsers(): Promise<SafeUser[]> {
+  if (!isDatabaseConfigured) return [];
+  return query<SafeUser & RowDataPacket>(
+    'SELECT id, name, email, role, created_at FROM users ORDER BY created_at ASC',
+  );
+}
+
+export async function getUserById(id: string): Promise<SafeUser | null> {
+  if (!isDatabaseConfigured) return null;
+  const rows = await query<SafeUser & RowDataPacket>(
+    'SELECT id, name, email, role, created_at FROM users WHERE id = ? LIMIT 1',
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+export async function findUserByEmail(email: string): Promise<User | null> {
+  if (!isDatabaseConfigured) return null;
+  const rows = await query<User & RowDataPacket>('SELECT * FROM users WHERE email = ? LIMIT 1', [
+    email.toLowerCase(),
+  ]);
+  return rows[0] ?? null;
+}
+
+export async function createUser(input: UserInput, passwordHash: string): Promise<void> {
+  await query(
+    'INSERT INTO users (id, name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)',
+    [randomUUID(), input.name, input.email.toLowerCase(), passwordHash, input.role],
+  );
+}
+
+export async function updateUser(
+  id: string,
+  input: UserInput,
+  passwordHash?: string,
+): Promise<void> {
+  if (passwordHash) {
+    await query('UPDATE users SET name = ?, email = ?, role = ?, password_hash = ? WHERE id = ?', [
+      input.name,
+      input.email.toLowerCase(),
+      input.role,
+      passwordHash,
+      id,
+    ]);
+  } else {
+    await query('UPDATE users SET name = ?, email = ?, role = ? WHERE id = ?', [
+      input.name,
+      input.email.toLowerCase(),
+      input.role,
+      id,
+    ]);
+  }
+}
+
+export async function deleteUser(id: string): Promise<void> {
+  await query('DELETE FROM sessions WHERE user_id = ?', [id]);
+  await query('DELETE FROM users WHERE id = ?', [id]);
+}
+
+/* ------------------------------ Sessions ----------------------------- */
+
+export async function createSession(token: string, userId: string, expiresAt: Date): Promise<void> {
+  await query('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)', [
+    token,
+    userId,
+    expiresAt,
+  ]);
+}
+
+export async function getSessionUser(token: string): Promise<SafeUser | null> {
+  if (!isDatabaseConfigured) return null;
+  const rows = await query<SafeUser & RowDataPacket>(
+    `SELECT u.id, u.name, u.email, u.role, u.created_at
+       FROM sessions s
+       JOIN users u ON u.id = s.user_id
+      WHERE s.token = ? AND s.expires_at > NOW()
+      LIMIT 1`,
+    [token],
+  );
+  return rows[0] ?? null;
+}
+
+export async function deleteSession(token: string): Promise<void> {
+  await query('DELETE FROM sessions WHERE token = ?', [token]);
 }
 
 /* ------------------------------ Helper ------------------------------- */

@@ -483,3 +483,70 @@
     grid-template-columns: 1fr;
   }
 }
+
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.admin-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--heritage-gold);
+  color: #3a2c05;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.admin-user-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-user-text strong {
+  display: block;
+  color: #fff;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-user-text small {
+  color: rgba(231, 240, 233, 0.6);
+  font-size: 0.7rem;
+  text-transform: capitalize;
+}
+
+.admin-user form {
+  margin: 0;
+}
+
+.admin-user button {
+  background: transparent;
+  border: 1px solid rgba(231, 240, 233, 0.3);
+  color: rgba(231, 240, 233, 0.85);
+  border-radius: 7px;
+  padding: 5px 9px;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-user button:hover {
+  background: rgba(245, 243, 235, 0.12);
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .admin-user {
+    display: none;
+  }
+}

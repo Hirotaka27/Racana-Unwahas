@@ -1,0 +1,217 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { SESSION_COOKIE, SESSION_MAX_AGE, login } from '../lib/auth';
+import { isDatabaseConfigured } from '../lib/db';
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const email = String(form.get('email') ?? '').trim();
+  const password = String(form.get('password') ?? '');
+
+  if (!email || !password) {
+    error = 'Email dan password wajib diisi.';
+  } else {
+    try {
+      const result = await login(email, password);
+      if (!result) {
+        error = 'Email atau password salah.';
+      } else {
+        Astro.cookies.set(SESSION_COOKIE, result.token, {
+          httpOnly: true,
+          sameSite: 'lax',
+          secure: Astro.url.protocol === 'https:',
+          path: '/',
+          maxAge: SESSION_MAX_AGE,
+        });
+        const next = Astro.url.searchParams.get('next');
+        const target = next && next.startsWith('/') && !next.startsWith('//') ? next : '/admin';
+        return Astro.redirect(target);
+      }
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Gagal masuk. Coba lagi.';
+    }
+  }
+}
+
+const next = Astro.url.searchParams.get('next') ?? '';
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>Masuk Admin — Racana Wahid Hasyim</title>
+  </head>
+  <body>
+    <main class="login-shell">
+      <div class="login-card">
+        <div class="login-brand">
+          <img src="/logo.svg" alt="Logo Racana" width="52" height="52" />
+          <div>
+            <strong>RACANA ADMIN</strong>
+            <span>Universitas Wahid Hasyim</span>
+          </div>
+        </div>
+
+        <h1>Masuk ke Dashboard</h1>
+        <p class="login-sub">Gunakan akun pengurus yang sudah terdaftar.</p>
+
+        {error && <div class="login-alert">{error}</div>}
+
+        {!isDatabaseConfigured && (
+          <div class="login-alert warn">
+            Database belum dikonfigurasi. Login memerlukan koneksi TiDB.
+          </div>
+        )}
+
+        <form method="POST" action={next ? `/login?next=${encodeURIComponent(next)}` : '/login'}>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required autocomplete="username" placeholder="nama@racana.local" />
+
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+
+          <button class="btn btn-green" type="submit">
+            Masuk <Icon name="arrow-right" size={17} />
+          </button>
+        </form>
+
+        <a class="login-back" href="/">
+          <Icon name="chevron-right" size={14} /> Kembali ke situs
+        </a>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style>
+  .login-shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.18), transparent 40%),
+      linear-gradient(135deg, #14532d 0%, #15803d 100%);
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 420px;
+    background: #fff;
+    border-radius: 22px;
+    padding: 36px;
+    box-shadow: 0 24px 60px rgba(20, 83, 45, 0.35);
+  }
+
+  .login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .login-brand strong {
+    display: block;
+    color: var(--deep-forest);
+    font-size: 0.94rem;
+    letter-spacing: 0.02em;
+  }
+
+  .login-brand span {
+    font-size: 0.72rem;
+    color: var(--earth-brown);
+  }
+
+  .login-card h1 {
+    font-size: 1.5rem;
+    color: var(--deep-forest);
+    margin: 0 0 6px;
+  }
+
+  .login-sub {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .login-alert {
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #fdecec;
+    border: 1px solid #f3c7c7;
+    color: #a32424;
+    font-size: 0.84rem;
+    margin-bottom: 16px;
+  }
+
+  .login-alert.warn {
+    background: #fdf6e3;
+    border-color: #ecd9a0;
+    color: #8a6d12;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--deep-forest);
+    margin-top: 8px;
+  }
+
+  input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--warm-ivory);
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--text);
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--racana-green);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+  }
+
+  button {
+    margin-top: 20px;
+    width: 100%;
+  }
+
+  .login-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .login-back svg {
+    transform: rotate(180deg);
+  }
+
+  .login-back:hover {
+    color: var(--racana-green);
+  }
+</style>

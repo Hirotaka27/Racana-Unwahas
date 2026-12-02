@@ -4,8 +4,6 @@ import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import { reports } from '../../data/transparansi';
 
-export const prerender = true;
-
 export function getStaticPaths() {
   return Object.keys(reports).map((slug) => ({ params: { slug } }));
 }

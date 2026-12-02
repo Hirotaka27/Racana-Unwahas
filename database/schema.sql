@@ -48,9 +48,31 @@ CREATE TABLE IF NOT EXISTS transactions (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS users (
+  id VARCHAR(36) NOT NULL PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(30) NOT NULL DEFAULT 'editor',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token VARCHAR(64) NOT NULL PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_sessions_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ------------------------------------------------------------
 -- Data contoh (opsional, aman dijalankan berulang)
 -- ------------------------------------------------------------
+-- Akun admin bawaan (email: admin@racana.local / password: racana2026)
+-- Segera ganti password setelah login pertama.
+INSERT IGNORE INTO users (id, name, email, password_hash, role) VALUES
+  ('u-001', 'Admin Racana', 'admin@racana.unwahas.id', '$2b$10$WkuHKoV8pvJoh2V.noWYtu0VUNLtwY/X/syFQjuNxYlMBcVPKPduS', 'admin');
+
 INSERT IGNORE INTO members (id, name, nim, role, division, angkatan, status) VALUES
   ('m-001', 'Ahmad Fauzan', '20210101', 'Ketua', 'Pengurus Inti', '2021', 'Aktif'),
   ('m-002', 'Siti Nur Aisyah', '20210102', 'Wakil Ketua', 'Pengurus Inti', '2021', 'Aktif'),
