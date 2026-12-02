@@ -1,11 +1,416 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { getAgendaList, getMembers, getNews } from '../lib/db';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const [members, agenda, news] = await Promise.all([getMembers(), getAgendaList(), getNews()]);
+
+const portal = [
+  { href: '/berita', icon: 'newspaper', title: 'Berita', desc: 'Informasi terbaru seputar Racana.' },
+  { href: '/agenda', icon: 'calendar', title: 'Agenda', desc: 'Jadwal kegiatan dan program kerja.' },
+  { href: '/anggota', icon: 'users', title: 'Database Anggota', desc: 'Data keanggotaan Racana.' },
+  { href: '/organisasi', icon: 'network', title: 'Organisasi', desc: 'Struktur pengurus dan kepengurusan.' },
+  { href: '/transparansi', icon: 'wallet', title: 'Transparansi', desc: 'Laporan keuangan dan dokumen publik.' },
+  { href: '/dokumentasi', icon: 'folder', title: 'Dokumentasi', desc: 'Arsip kegiatan dan galeri.' },
+];
 ---
 
 <Layout>
-	<Welcome />
+  <section class="hero-wrap">
+    <div class="container">
+      <div class="hero">
+        <div class="hero-top">
+          <div class="hero-brand">
+            <img src="/logo.svg" alt="Logo Racana Wahid Hasyim" width="56" height="56" />
+            <div>
+              <strong>RACANA WAHID HASYIM</strong>
+              <span>UNIVERSITAS WAHID HASYIM</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-body">
+          <span class="hero-eyebrow">Satyaku Kudharmakan</span>
+          <h1>Tumbuh, Berkarya, <span>Mengabdi.</span></h1>
+          <p>
+            Membangun generasi Pramuka yang berkarakter, berintegritas, dan berdedikasi.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#tentang">Jelajahi Racana</a>
+            <a class="btn btn-ghost" href="/transparansi">Lihat Transparansi</a>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div><strong>{members.length}</strong><span>Anggota Tercatat</span></div>
+          <div><strong>{agenda.length}</strong><span>Agenda Kegiatan</span></div>
+          <div><strong>{news.length}</strong><span>Berita Publikasi</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tentang">
+    <div class="container">
+      <div class="about">
+        <div class="about-copy">
+          <span class="eyebrow dark">Tentang Racana</span>
+          <h2>Mengenal lebih dekat perjalanan, sejarah, dan kegiatan Racana.</h2>
+          <p>
+            Racana Wahid Hasyim merupakan gugus depan Pramuka Universitas Wahid Hasyim
+            Semarang. Kami menghimpun mahasiswa untuk tumbuh dalam nilai kepramukaan,
+            berkarya melalui pengabdian, serta menjadi pribadi yang berkarakter dan
+            berintegritas.
+          </p>
+          <a class="btn btn-green" href="/organisasi">
+            Kenali Kepengurusan
+            <Icon name="arrow-right" size={18} />
+          </a>
+        </div>
+
+        <div class="about-tiles">
+          <a class="about-tile brown" href="/organisasi">
+            <span class="icon-tile brown"><Icon name="compass" /></span>
+            <strong>Sejarah &amp; Arah</strong>
+            <small>Jejak langkah dan nilai Racana.</small>
+          </a>
+          <a class="about-tile green" href="/agenda">
+            <span class="icon-tile green"><Icon name="tent" /></span>
+            <strong>Kegiatan</strong>
+            <small>Agenda dan program kerja.</small>
+          </a>
+          <a class="about-tile gold" href="/anggota">
+            <span class="icon-tile gold"><Icon name="users" /></span>
+            <strong>Keanggotaan</strong>
+            <small>Database anggota Racana.</small>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section hub-section">
+    <div class="container">
+      <div class="hub">
+        <div class="hub-head">
+          <div>
+            <span class="eyebrow">Racana Hub</span>
+            <h2>Satu Portal, Seluruh Informasi Racana.</h2>
+            <p>Pusat informasi, administrasi, dan transparansi Racana Wahid Hasyim.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-2 hub-grid">
+          {portal.map((item) => (
+            <a class="hub-card" href={item.href}>
+              <span class="icon-tile soft"><Icon name={item.icon} /></span>
+              <span class="hub-text">
+                <strong>{item.title}</strong>
+                <small>{item.desc}</small>
+              </span>
+              <Icon name="chevron-right" size={18} class="hub-arrow" />
+            </a>
+          ))}
+        </div>
+
+        <div class="commitment">
+          <span class="eyebrow">Komitmen Organisasi</span>
+          <strong>Terbuka dalam Informasi, Akuntabel dalam Organisasi.</strong>
+          <a class="btn btn-gold" href="/transparansi">Buka Laporan</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </Layout>
+
+<style>
+  .hero-wrap {
+    padding-top: 28px;
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 26px;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(212, 175, 55, 0.22), transparent 42%),
+      linear-gradient(135deg, #14532d 0%, #15803d 100%);
+    color: #fff;
+    padding: 40px clamp(24px, 5vw, 64px) 44px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: -120px;
+    bottom: -160px;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    border: 70px solid rgba(245, 243, 235, 0.06);
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .hero-brand strong {
+    display: block;
+    font-size: 1.02rem;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-brand span {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: rgba(245, 243, 235, 0.72);
+  }
+
+  .hero-body {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    margin-top: 44px;
+  }
+
+  .hero-eyebrow {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(163, 103, 57, 0.5);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    color: #f7e6b8;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+    margin: 20px 0 14px;
+  }
+
+  .hero h1 span {
+    color: var(--heritage-gold);
+  }
+
+  .hero-body p {
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    color: rgba(245, 243, 235, 0.86);
+    margin: 0 0 28px;
+    max-width: 520px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .btn-ghost {
+    background: rgba(245, 243, 235, 0.1);
+    border-color: rgba(245, 243, 235, 0.28);
+    color: #fff;
+  }
+
+  .hero-stats {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 36px;
+    margin-top: 40px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(245, 243, 235, 0.18);
+  }
+
+  .hero-stats div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-stats strong {
+    font-size: 1.5rem;
+    color: var(--heritage-gold);
+  }
+
+  .hero-stats span {
+    font-size: 0.8rem;
+    color: rgba(245, 243, 235, 0.7);
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 48px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: clamp(28px, 4vw, 48px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .about-copy h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    color: var(--deep-forest);
+    margin-top: 12px;
+  }
+
+  .about-copy p {
+    color: var(--muted);
+    margin: 0 0 26px;
+  }
+
+  .about-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .about-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--warm-ivory);
+    text-decoration: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .about-tile:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .about-tile strong {
+    font-size: 0.92rem;
+    color: var(--deep-forest);
+  }
+
+  .about-tile small {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .hub-section {
+    padding-top: 0;
+  }
+
+  .hub {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: clamp(28px, 4vw, 48px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .hub-head h2 {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    color: var(--deep-forest);
+    margin: 10px 0 8px;
+  }
+
+  .hub-head p {
+    margin: 0 0 30px;
+    color: var(--muted);
+  }
+
+  .hub-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--warm-ivory);
+    text-decoration: none;
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .hub-card:hover {
+    border-color: rgba(21, 128, 61, 0.35);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .hub-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .hub-text strong {
+    color: var(--deep-forest);
+    font-size: 1.02rem;
+  }
+
+  .hub-text small {
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+
+  .hub-arrow {
+    color: var(--earth-brown);
+  }
+
+  .commitment {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 26px;
+    padding: 26px 30px;
+    border-radius: 18px;
+    background: linear-gradient(120deg, #14532d, #15803d);
+    color: #fff;
+  }
+
+  .commitment .eyebrow {
+    width: 100%;
+    margin-bottom: -6px;
+  }
+
+  .commitment strong {
+    flex: 1;
+    font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+    letter-spacing: -0.01em;
+  }
+
+  @media (max-width: 900px) {
+    .about {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hero-stats {
+      gap: 24px;
+    }
+
+    .about-tiles {
+      grid-template-columns: 1fr;
+    }
+
+    .commitment {
+      padding: 22px;
+    }
+  }
+</style>

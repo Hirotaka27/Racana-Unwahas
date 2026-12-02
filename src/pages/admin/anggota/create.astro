@@ -1,0 +1,35 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import MemberForm from '../../../components/admin/MemberForm.astro';
+import { createMember } from '../../../lib/db';
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const input = {
+    name: String(form.get('name') ?? '').trim(),
+    nim: String(form.get('nim') ?? '').trim(),
+    role: String(form.get('role') ?? 'Anggota').trim() || 'Anggota',
+    division: String(form.get('division') ?? 'Umum').trim() || 'Umum',
+    angkatan: String(form.get('angkatan') ?? '').trim(),
+    status: String(form.get('status') ?? 'Aktif').trim() || 'Aktif',
+  };
+
+  if (!input.name || !input.nim || !input.angkatan) {
+    error = 'Nama, NIM, dan angkatan wajib diisi.';
+  } else {
+    try {
+      await createMember(input);
+      return Astro.redirect('/admin/anggota?created=1');
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Gagal menyimpan anggota.';
+    }
+  }
+}
+---
+
+<AdminLayout title="Tambah Anggota" subtitle="Isi data anggota baru pada formulir berikut." active="anggota">
+  <a slot="actions" class="btn btn-outline" href="/admin/anggota">Kembali</a>
+  <MemberForm action="/admin/anggota/create" error={error} submitLabel="Simpan Anggota" />
+</AdminLayout>

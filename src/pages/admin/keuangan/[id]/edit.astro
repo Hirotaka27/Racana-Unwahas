@@ -1,0 +1,40 @@
+---
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import TransactionForm from '../../../../components/admin/TransactionForm.astro';
+import { getTransaction, updateTransaction } from '../../../../lib/db';
+
+const { id } = Astro.params;
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const type = String(form.get('type') ?? 'Masuk');
+  const input = {
+    date: String(form.get('date') ?? ''),
+    description: String(form.get('description') ?? '').trim(),
+    category: String(form.get('category') ?? 'Umum').trim() || 'Umum',
+    type: (type === 'Keluar' ? 'Keluar' : 'Masuk') as 'Masuk' | 'Keluar',
+    amount: Number(form.get('amount') ?? 0),
+  };
+
+  if (!input.date || !input.description || !Number.isFinite(input.amount)) {
+    error = 'Tanggal, keterangan, dan nominal wajib diisi.';
+  } else if (id) {
+    try {
+      await updateTransaction(id, input);
+      return Astro.redirect('/admin/keuangan?updated=1');
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Gagal memperbarui transaksi.';
+    }
+  }
+}
+
+const transaction = id ? await getTransaction(id) : null;
+if (!transaction) return Astro.redirect('/admin/keuangan');
+---
+
+<AdminLayout title="Edit Transaksi" subtitle="Perbarui rincian transaksi kas Racana." active="keuangan">
+  <a slot="actions" class="btn btn-outline" href="/admin/keuangan">Kembali</a>
+  <TransactionForm action={`/admin/keuangan/${transaction.id}/edit`} transaction={transaction} error={error} submitLabel="Simpan Perubahan" />
+</AdminLayout>

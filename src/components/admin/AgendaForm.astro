@@ -1,0 +1,54 @@
+---
+import type { Agenda } from '../../lib/types';
+
+interface Props {
+  action: string;
+  agenda?: Agenda | null;
+  error?: string;
+  submitLabel?: string;
+}
+
+const { action, agenda = null, error = '', submitLabel = 'Simpan Agenda' } = Astro.props;
+const today = new Date().toISOString().slice(0, 10);
+---
+
+{error && <div class="alert alert-error">{error}</div>}
+
+<form class="admin-card admin-form" method="POST" action={action}>
+  <div class="form-grid">
+    <div class="field full">
+      <label for="title">Nama Kegiatan</label>
+      <input id="title" name="title" required value={agenda?.title ?? ''} placeholder="Nama kegiatan" />
+    </div>
+
+    <div class="field">
+      <label for="event_date">Tanggal</label>
+      <input id="event_date" name="event_date" type="date" required value={agenda?.event_date ?? today} />
+    </div>
+
+    <div class="field">
+      <label for="event_time">Waktu</label>
+      <input id="event_time" name="event_time" value={agenda?.event_time ?? ''} placeholder="08.00 WIB" />
+    </div>
+
+    <div class="field">
+      <label for="location">Lokasi</label>
+      <input id="location" name="location" value={agenda?.location ?? ''} placeholder="Lokasi kegiatan" />
+    </div>
+
+    <div class="field">
+      <label for="tag">Kategori</label>
+      <input id="tag" name="tag" value={agenda?.tag ?? 'Kegiatan'} placeholder="Kegiatan" />
+    </div>
+
+    <div class="field full">
+      <label for="description">Deskripsi</label>
+      <textarea id="description" name="description" placeholder="Deskripsi kegiatan">{agenda?.description ?? ''}</textarea>
+    </div>
+  </div>
+
+  <div class="form-footer">
+    <button class="btn btn-green" type="submit">{submitLabel}</button>
+    <a class="btn btn-outline" href="/admin/agenda">Batal</a>
+  </div>
+</form>

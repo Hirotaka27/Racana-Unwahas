@@ -1,0 +1,106 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { deleteAgenda, getAgendaList } from '../../../lib/db';
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = String(form.get('id') ?? '');
+  if (form.get('_action') === 'delete' && id) {
+    try {
+      await deleteAgenda(id);
+      return Astro.redirect('/admin/agenda?deleted=1');
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Gagal menghapus agenda.';
+    }
+  }
+}
+
+const agenda = await getAgendaList();
+const params = Astro.url.searchParams;
+const notice = params.get('deleted')
+  ? 'Agenda berhasil dihapus.'
+  : params.get('created')
+    ? 'Agenda baru berhasil ditambahkan.'
+    : params.get('updated')
+      ? 'Agenda berhasil diperbarui.'
+      : '';
+
+const formatDate = (value: string) =>
+  new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+---
+
+<AdminLayout title="Data Agenda" subtitle={`${agenda.length} agenda terjadwal.`} active="agenda">
+  <a slot="actions" class="btn btn-green" href="/admin/agenda/create">
+    <Icon name="plus" size={17} /> Buat Agenda
+  </a>
+
+  {error && <div class="alert alert-error">{error}</div>}
+  {notice && <div class="alert alert-info">{notice}</div>}
+
+  <div class="admin-card">
+    <div class="table-toolbar">
+      <div>
+        <h2>Daftar Agenda</h2>
+        <p>Kelola jadwal kegiatan Racana.</p>
+      </div>
+      <input type="search" id="table-search" placeholder="Cari kegiatan atau lokasi..." />
+    </div>
+
+    {agenda.length === 0 ? (
+      <div class="admin-empty">Belum ada agenda.</div>
+    ) : (
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Kegiatan</th>
+              <th>Tanggal</th>
+              <th>Waktu</th>
+              <th>Lokasi</th>
+              <th>Kategori</th>
+              <th style="text-align: right;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {agenda.map((a) => (
+              <tr data-search={`${a.title} ${a.location} ${a.tag}`.toLowerCase()}>
+                <td class="cell-title">{a.title}</td>
+                <td>{formatDate(a.event_date)}</td>
+                <td>{a.event_time}</td>
+                <td>{a.location}</td>
+                <td><span class="badge badge-green">{a.tag}</span></td>
+                <td>
+                  <div class="row-actions">
+                    <a class="icon-btn" href={`/admin/agenda/${a.id}/edit`} title="Edit">
+                      <Icon name="pencil" />
+                    </a>
+                    <form method="POST" data-confirm={`Hapus agenda "${a.title}"?`}>
+                      <input type="hidden" name="_action" value="delete" />
+                      <input type="hidden" name="id" value={a.id} />
+                      <button class="icon-btn danger" type="submit" title="Hapus">
+                        <Icon name="trash" />
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+</AdminLayout>
+
+<script>
+  const input = document.getElementById('table-search') as HTMLInputElement | null;
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLTableRowElement>('.admin-table tbody tr').forEach((row) => {
+      row.hidden = !(row.dataset.search?.includes(q) ?? true);
+    });
+  });
+</script>

@@ -1,0 +1,35 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AgendaForm from '../../../components/admin/AgendaForm.astro';
+import { createAgenda } from '../../../lib/db';
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const input = {
+    title: String(form.get('title') ?? '').trim(),
+    description: String(form.get('description') ?? '').trim(),
+    event_date: String(form.get('event_date') ?? ''),
+    event_time: String(form.get('event_time') ?? '').trim(),
+    location: String(form.get('location') ?? '').trim(),
+    tag: String(form.get('tag') ?? 'Kegiatan').trim() || 'Kegiatan',
+  };
+
+  if (!input.title || !input.event_date) {
+    error = 'Nama kegiatan dan tanggal wajib diisi.';
+  } else {
+    try {
+      await createAgenda(input);
+      return Astro.redirect('/admin/agenda?created=1');
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Gagal menyimpan agenda.';
+    }
+  }
+}
+---
+
+<AdminLayout title="Buat Agenda" subtitle="Jadwalkan kegiatan Racana yang akan datang." active="agenda">
+  <a slot="actions" class="btn btn-outline" href="/admin/agenda">Kembali</a>
+  <AgendaForm action="/admin/agenda/create" error={error} submitLabel="Simpan Agenda" />
+</AdminLayout>

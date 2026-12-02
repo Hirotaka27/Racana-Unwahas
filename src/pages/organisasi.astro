@@ -1,0 +1,207 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+
+const core = [
+  { name: 'Ahmad Fauzan', role: 'Ketua Racana', division: 'Pengurus Inti' },
+  { name: 'Siti Nur Aisyah', role: 'Wakil Ketua', division: 'Pengurus Inti' },
+  { name: 'Bagas Prakoso', role: 'Sekretaris', division: 'Administrasi' },
+  { name: 'Dewi Lestari', role: 'Bendahara', division: 'Keuangan' },
+];
+
+const divisions = [
+  { name: 'Divisi Humas', icon: 'newspaper', desc: 'Pengelolaan informasi, publikasi, dan hubungan eksternal Racana.', head: 'Rizky Maulana' },
+  { name: 'Divisi Pelatihan', icon: 'tent', desc: 'Penyelenggaraan diklat dan pengembangan keterampilan anggota.', head: 'Yoga Pratama' },
+  { name: 'Divisi Pengabdian', icon: 'hand-coins', desc: 'Program bakti sosial dan pengabdian kepada masyarakat.', head: 'Nadia Putri' },
+  { name: 'Divisi Administrasi', icon: 'clipboard', desc: 'Tata kelola kesekretariatan dan arsip organisasi.', head: 'Alya Ramadhani' },
+  { name: 'Divisi Keuangan', icon: 'wallet', desc: 'Pengelolaan kas, laporan, dan transparansi keuangan.', head: 'Dewi Lestari' },
+  { name: 'Divisi Dokumentasi', icon: 'image', desc: 'Dokumentasi kegiatan dan pengelolaan arsip visual.', head: 'Intan Permata' },
+];
+
+const values = [
+  { title: 'Berkarakter', desc: 'Menjunjung nilai kepramukaan dalam setiap tindakan.', icon: 'shield' },
+  { title: 'Berintegritas', desc: 'Menjaga kejujuran dan tanggung jawab organisasi.', icon: 'check' },
+  { title: 'Berdidedikasi', desc: 'Mengabdi dengan tulus untuk masyarakat dan kampus.', icon: 'compass' },
+];
+---
+
+<Layout
+  title="Organisasi — Racana Wahid Hasyim"
+  description="Struktur pengurus dan nilai organisasi Racana Wahid Hasyim Universitas Wahid Hasyim."
+>
+  <PageHero
+    eyebrow="Organisasi"
+    title="Struktur Kepengurusan"
+    description="Mengenal susunan pengurus, divisi, dan nilai yang menjadi landasan Racana Wahid Hasyim."
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow dark">Pengurus Inti</span>
+        <h2>Pimpinan Racana</h2>
+        <p>Pengurus inti bertanggung jawab atas arah gerak dan tata kelola organisasi.</p>
+      </div>
+
+      <div class="core-grid">
+        {core.map((p) => (
+          <div class="core-card card">
+            <div class="avatar">{p.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>
+            <strong>{p.name}</strong>
+            <span class="role">{p.role}</span>
+            <span class="badge badge-green">{p.division}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0;">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow dark">Divisi</span>
+        <h2>Bidang Kerja Organisasi</h2>
+        <p>Setiap divisi memiliki fokus kerja untuk mendukung program Racana.</p>
+      </div>
+
+      <div class="grid grid-3">
+        {divisions.map((d) => (
+          <article class="division card">
+            <div class="division-head">
+              <span class="icon-tile soft"><Icon name={d.icon} /></span>
+              <span class="badge badge-brown">{d.head}</span>
+            </div>
+            <h3>{d.name}</h3>
+            <p>{d.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0;">
+    <div class="container">
+      <div class="values">
+        <span class="eyebrow">Nilai Organisasi</span>
+        <h2>Landasan Gerak Racana</h2>
+        <div class="grid grid-3">
+          {values.map((v) => (
+            <div class="value">
+              <span class="icon-tile gold"><Icon name={v.icon} /></span>
+              <h3>{v.title}</h3>
+              <p>{v.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .core-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .core-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 28px 20px;
+  }
+
+  .avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: #fff;
+    background: linear-gradient(135deg, #14532d, #15803d);
+    margin-bottom: 6px;
+  }
+
+  .core-card strong {
+    color: var(--deep-forest);
+  }
+
+  .role {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .division {
+    padding: 24px;
+  }
+
+  .division-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .division h3 {
+    font-size: 1.05rem;
+    color: var(--deep-forest);
+  }
+
+  .division p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .values {
+    background: linear-gradient(135deg, #14532d, #15803d);
+    border-radius: 24px;
+    padding: clamp(28px, 4vw, 48px);
+    color: #fff;
+  }
+
+  .values h2 {
+    color: #fff;
+    margin: 10px 0 28px;
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  }
+
+  .value {
+    background: rgba(245, 243, 235, 0.08);
+    border: 1px solid rgba(245, 243, 235, 0.16);
+    border-radius: 16px;
+    padding: 22px;
+  }
+
+  .value h3 {
+    margin: 14px 0 6px;
+    color: var(--heritage-gold);
+    font-size: 1.05rem;
+  }
+
+  .value p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: rgba(245, 243, 235, 0.8);
+  }
+
+  @media (max-width: 900px) {
+    .core-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .core-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

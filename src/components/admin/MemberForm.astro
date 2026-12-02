@@ -1,0 +1,57 @@
+---
+import type { Member } from '../../lib/types';
+
+interface Props {
+  action: string;
+  member?: Member | null;
+  error?: string;
+  submitLabel?: string;
+}
+
+const { action, member = null, error = '', submitLabel = 'Simpan Anggota' } = Astro.props;
+---
+
+{error && <div class="alert alert-error">{error}</div>}
+
+<form class="admin-card admin-form" method="POST" action={action}>
+  <div class="form-grid">
+    <div class="field full">
+      <label for="name">Nama Lengkap</label>
+      <input id="name" name="name" required value={member?.name ?? ''} placeholder="Nama anggota" />
+    </div>
+
+    <div class="field">
+      <label for="nim">NIM</label>
+      <input id="nim" name="nim" required value={member?.nim ?? ''} placeholder="20260001" />
+    </div>
+
+    <div class="field">
+      <label for="angkatan">Angkatan</label>
+      <input id="angkatan" name="angkatan" required value={member?.angkatan ?? ''} placeholder="2026" />
+    </div>
+
+    <div class="field">
+      <label for="role">Jabatan</label>
+      <input id="role" name="role" value={member?.role ?? 'Anggota'} placeholder="Anggota" />
+    </div>
+
+    <div class="field">
+      <label for="division">Divisi</label>
+      <input id="division" name="division" value={member?.division ?? 'Umum'} placeholder="Umum" />
+    </div>
+
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        {['Aktif', 'Calon', 'Nonaktif'].map((s) => (
+          <option value={s} selected={member?.status === s}>{s}</option>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-footer">
+    <button class="btn btn-green" type="submit">{submitLabel}</button>
+    <a class="btn btn-outline" href="/admin/anggota">Batal</a>
+  </div>
+</form>

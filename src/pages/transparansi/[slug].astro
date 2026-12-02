@@ -1,0 +1,124 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { reports } from '../../data/transparansi';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return Object.keys(reports).map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const report = reports[slug as string];
+---
+
+<Layout title={`${report.title} — Racana Wahid Hasyim`} description={report.description}>
+  <PageHero eyebrow={report.eyebrow} title={report.title} description={report.description}>
+    <a class="btn btn-gold" href="/transparansi" style="margin-top: 22px;">Kembali ke Transparansi</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="report-list">
+        {report.items.map((item) => (
+          <article class="report-card card">
+            <span class="icon-tile soft"><Icon name={report.icon} /></span>
+            <div class="report-text">
+              <div class="report-top">
+                <h2>{item.title}</h2>
+                {item.status && <span class="badge badge-green">{item.status}</span>}
+              </div>
+              <span class="meta">{item.meta}</span>
+              <p>{item.desc}</p>
+            </div>
+            <a class="btn btn-outline" href="#">Lihat</a>
+          </article>
+        ))}
+      </div>
+
+      <div class="note">
+        <span class="icon-tile gold"><Icon name="shield" /></span>
+        <div>
+          <strong>Komitmen Transparansi</strong>
+          <p>Dokumen pada halaman ini dipublikasikan untuk mendukung keterbukaan informasi dan akuntabilitas organisasi Racana Wahid Hasyim.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .report-list {
+    display: grid;
+    gap: 16px;
+  }
+
+  .report-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 22px 24px;
+  }
+
+  .report-text {
+    flex: 1;
+  }
+
+  .report-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .report-top h2 {
+    font-size: 1.08rem;
+    color: var(--deep-forest);
+    margin: 0;
+  }
+
+  .meta {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--earth-brown);
+    margin: 4px 0 6px;
+  }
+
+  .report-text p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .note {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-top: 28px;
+    padding: 24px 26px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #14532d, #15803d);
+    color: #fff;
+  }
+
+  .note strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .note p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: rgba(245, 243, 235, 0.82);
+  }
+
+  @media (max-width: 620px) {
+    .report-card {
+      flex-wrap: wrap;
+    }
+  }
+</style>

@@ -1,0 +1,171 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+
+const albums = [
+  { title: 'Diklat Dasar Anggota Baru', date: 'November 2026', count: 42, tone: 'green', icon: 'tent' },
+  { title: 'Bakti Sosial Desa Binaan', date: 'November 2026', count: 36, tone: 'brown', icon: 'hand-coins' },
+  { title: 'Pelantikan Pengurus 2026', date: 'November 2026', count: 28, tone: 'gold', icon: 'shield' },
+  { title: 'Peringatan Hari Pramuka', date: 'Agustus 2026', count: 54, tone: 'green', icon: 'compass' },
+  { title: 'Pelatihan Manajemen Organisasi', date: 'Agustus 2026', count: 31, tone: 'brown', icon: 'clipboard' },
+  { title: 'Kemah Bakti Racana', date: 'Juli 2026', count: 48, tone: 'gold', icon: 'tent' },
+];
+
+const archives = [
+  { title: 'LPJ Kegiatan Diklat 2025', type: 'Dokumen PDF', size: '2.4 MB' },
+  { title: 'Arsip Foto Kemah Bakti 2025', type: 'Album Digital', size: '180 MB' },
+  { title: 'Rekap Dokumentasi Musyawarah 2025', type: 'Dokumen PDF', size: '1.1 MB' },
+  { title: 'Video Profil Racana Wahid Hasyim', type: 'Video', size: '96 MB' },
+];
+---
+
+<Layout
+  title="Dokumentasi — Racana Wahid Hasyim"
+  description="Arsip kegiatan dan galeri dokumentasi Racana Wahid Hasyim Universitas Wahid Hasyim."
+>
+  <PageHero
+    eyebrow="Dokumentasi"
+    title="Arsip &amp; Galeri Kegiatan"
+    description="Kumpulan dokumentasi visual dan arsip kegiatan Racana Wahid Hasyim."
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow dark">Galeri</span>
+        <h2>Album Kegiatan</h2>
+        <p>Dokumentasi momen dan kegiatan Racana sepanjang periode kepengurusan.</p>
+      </div>
+
+      <div class="grid grid-3">
+        {albums.map((a) => (
+          <article class="album card">
+            <div class:list={['album-visual', a.tone]}>
+              <Icon name={a.icon} size={44} />
+            </div>
+            <div class="album-body">
+              <span class="meta">{a.date}</span>
+              <h3>{a.title}</h3>
+              <span class="count"><Icon name="image" size={15} /> {a.count} foto</span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0;">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow dark">Arsip</span>
+        <h2>Berkas Dokumentasi</h2>
+        <p>Arsip digital kegiatan yang dapat diakses oleh anggota.</p>
+      </div>
+
+      <div class="archive-list">
+        {archives.map((a) => (
+          <div class="archive-item card">
+            <span class="icon-tile soft"><Icon name="folder" /></span>
+            <div class="archive-text">
+              <strong>{a.title}</strong>
+              <small>{a.type} · {a.size}</small>
+            </div>
+            <a class="btn btn-outline" href="#">Unduh</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .album {
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .album:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .album-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    color: rgba(245, 243, 235, 0.9);
+  }
+
+  .album-visual.green {
+    background: linear-gradient(135deg, #14532d, #15803d);
+  }
+
+  .album-visual.brown {
+    background: linear-gradient(135deg, #7c4a26, #a36739);
+  }
+
+  .album-visual.gold {
+    background: linear-gradient(135deg, #a8851d, #d4af37);
+    color: #3a2c05;
+  }
+
+  .album-body {
+    padding: 18px 20px 22px;
+  }
+
+  .album-body h3 {
+    font-size: 1rem;
+    color: var(--deep-forest);
+    margin: 6px 0 10px;
+  }
+
+  .meta {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--earth-brown);
+  }
+
+  .count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .archive-list {
+    display: grid;
+    gap: 14px;
+  }
+
+  .archive-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 22px;
+  }
+
+  .archive-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .archive-text strong {
+    color: var(--deep-forest);
+    font-size: 0.95rem;
+  }
+
+  .archive-text small {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 560px) {
+    .archive-item {
+      flex-wrap: wrap;
+    }
+  }
+</style>

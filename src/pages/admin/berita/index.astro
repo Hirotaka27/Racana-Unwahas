@@ -1,0 +1,104 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { deleteNews, getNews } from '../../../lib/db';
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = String(form.get('id') ?? '');
+  if (form.get('_action') === 'delete' && id) {
+    try {
+      await deleteNews(id);
+      return Astro.redirect('/admin/berita?deleted=1');
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Gagal menghapus berita.';
+    }
+  }
+}
+
+const news = await getNews();
+const params = Astro.url.searchParams;
+const notice = params.get('deleted')
+  ? 'Berita berhasil dihapus.'
+  : params.get('created')
+    ? 'Berita baru berhasil dipublikasikan.'
+    : params.get('updated')
+      ? 'Berita berhasil diperbarui.'
+      : '';
+
+const formatDate = (value: string) =>
+  new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+---
+
+<AdminLayout title="Data Berita" subtitle={`${news.length} berita tersimpan dalam database.`} active="berita">
+  <a slot="actions" class="btn btn-green" href="/admin/berita/create">
+    <Icon name="plus" size={17} /> Tulis Berita
+  </a>
+
+  {error && <div class="alert alert-error">{error}</div>}
+  {notice && <div class="alert alert-info">{notice}</div>}
+
+  <div class="admin-card">
+    <div class="table-toolbar">
+      <div>
+        <h2>Daftar Berita</h2>
+        <p>Kelola publikasi informasi Racana.</p>
+      </div>
+      <input type="search" id="table-search" placeholder="Cari judul atau kategori..." />
+    </div>
+
+    {news.length === 0 ? (
+      <div class="admin-empty">Belum ada berita.</div>
+    ) : (
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Judul</th>
+              <th>Kategori</th>
+              <th>Penulis</th>
+              <th>Tanggal</th>
+              <th style="text-align: right;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {news.map((n) => (
+              <tr data-search={`${n.title} ${n.tag} ${n.author}`.toLowerCase()}>
+                <td class="cell-title">{n.title}</td>
+                <td><span class="badge badge-green">{n.tag}</span></td>
+                <td>{n.author}</td>
+                <td>{formatDate(n.published_at)}</td>
+                <td>
+                  <div class="row-actions">
+                    <a class="icon-btn" href={`/admin/berita/${n.id}/edit`} title="Edit">
+                      <Icon name="pencil" />
+                    </a>
+                    <form method="POST" data-confirm={`Hapus berita "${n.title}"?`}>
+                      <input type="hidden" name="_action" value="delete" />
+                      <input type="hidden" name="id" value={n.id} />
+                      <button class="icon-btn danger" type="submit" title="Hapus">
+                        <Icon name="trash" />
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+</AdminLayout>
+
+<script>
+  const input = document.getElementById('table-search') as HTMLInputElement | null;
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLTableRowElement>('.admin-table tbody tr').forEach((row) => {
+      row.hidden = !(row.dataset.search?.includes(q) ?? true);
+    });
+  });
+</script>

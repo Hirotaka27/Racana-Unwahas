@@ -1,23 +1,343 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Racana Wahid Hasyim — Universitas Wahid Hasyim',
+  description = 'Portal resmi Racana Wahid Hasyim Universitas Wahid Hasyim. Pusat informasi, administrasi, dan transparansi organisasi Pramuka.',
+} = Astro.props;
+
+const path = Astro.url.pathname;
+
+const navItems = [
+  { href: '/', label: 'Beranda' },
+  { href: '/berita', label: 'Berita' },
+  { href: '/agenda', label: 'Agenda' },
+  { href: '/anggota', label: 'Anggota' },
+  { href: '/organisasi', label: 'Organisasi' },
+  { href: '/transparansi', label: 'Transparansi' },
+  { href: '/dokumentasi', label: 'Dokumentasi' },
+];
+
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href);
+---
+
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img src="/logo.svg" alt="Logo Racana Wahid Hasyim" width="46" height="46" />
+          <span class="brand-text">
+            <strong>RACANA WAHID HASYIM</strong>
+            <small>UNIVERSITAS WAHID HASYIM</small>
+          </span>
+        </a>
+
+        <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" />
+        <label for="nav-toggle" class="nav-burger" aria-label="Buka menu">
+          <span></span><span></span><span></span>
+        </label>
+
+        <nav class="main-nav">
+          {navItems.map((item) => (
+            <a href={item.href} class:list={['nav-link', { active: isActive(item.href) }]}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="/logo.svg" alt="" width="42" height="42" />
+            <div>
+              <strong>RACANA WAHID HASYIM</strong>
+              <span>Universitas Wahid Hasyim</span>
+            </div>
+          </div>
+          <p class="footer-desc">
+            Membangun generasi Pramuka yang berkarakter, berintegritas, dan berdedikasi.
+            Satyaku Kudharmakan.
+          </p>
+        </div>
+
+        <div>
+          <h4>Navigasi</h4>
+          <ul class="footer-links">
+            {navItems.slice(0, 4).map((item) => (
+              <li><a href={item.href}>{item.label}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h4>Portal</h4>
+          <ul class="footer-links">
+            {navItems.slice(4).map((item) => (
+              <li><a href={item.href}>{item.label}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h4>Kontak</h4>
+          <ul class="footer-links">
+            <li>Kampus Unwahas, Semarang</li>
+            <li><a href="mailto:racanawahidhasyim@unwahas.ac.id">racanawahidhasyim@unwahas.ac.id</a></li>
+            <li>Semarang, Jawa Tengah</li>
+          </ul>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© {new Date().getFullYear()} Racana Wahid Hasyim — Universitas Wahid Hasyim</span>
+        <span>Tumbuh · Berkarya · Mengabdi</span>
+      </div>
+    </footer>
+
+    <script>
+      const toggle = document.getElementById('nav-toggle');
+      document.querySelectorAll('.nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          if (toggle instanceof HTMLInputElement) toggle.checked = false;
+        });
+      });
+    </script>
+  </body>
 </html>
 
 <style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(245, 243, 235, 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 76px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .brand-text strong {
+    color: var(--deep-forest);
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-text small {
+    color: var(--earth-brown);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .main-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nav-link {
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .nav-link:hover {
+    background: rgba(21, 128, 61, 0.08);
+    color: var(--deep-forest);
+  }
+
+  .nav-link.active {
+    background: var(--deep-forest);
+    color: #fff;
+  }
+
+  .nav-toggle,
+  .nav-burger {
+    display: none;
+  }
+
+  .site-footer {
+    background: var(--deep-forest);
+    color: #e7f0e9;
+    padding-top: 56px;
+    margin-top: 40px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+    gap: 36px;
+    padding-bottom: 40px;
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .footer-brand strong {
+    display: block;
+    color: #fff;
+    font-size: 0.9rem;
+  }
+
+  .footer-brand span {
+    font-size: 0.72rem;
+    color: var(--heritage-gold);
+    letter-spacing: 0.06em;
+  }
+
+  .footer-desc {
+    color: rgba(231, 240, 233, 0.72);
+    font-size: 0.9rem;
+    max-width: 320px;
+    margin: 0;
+  }
+
+  .site-footer h4 {
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--heritage-gold);
+    margin-bottom: 14px;
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    font-size: 0.88rem;
+    color: rgba(231, 240, 233, 0.78);
+  }
+
+  .footer-links a {
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .footer-links a:hover {
+    color: #fff;
+  }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 18px;
+    border-top: 1px solid rgba(231, 240, 233, 0.16);
+    font-size: 0.78rem;
+    color: rgba(231, 240, 233, 0.6);
+  }
+
+  @media (max-width: 960px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .nav-burger {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 44px;
+      height: 44px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    .nav-burger span {
+      height: 2px;
+      border-radius: 2px;
+      background: var(--deep-forest);
+    }
+
+    .main-nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+      padding: 12px 24px 20px;
+      background: var(--warm-ivory);
+      border-bottom: 1px solid var(--line);
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+
+    .nav-toggle:checked ~ .main-nav {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .footer-bottom {
+      flex-direction: column;
+    }
+
+    .brand-text strong {
+      font-size: 0.82rem;
+    }
+
+    .brand-text small {
+      font-size: 0.6rem;
+    }
+  }
 </style>

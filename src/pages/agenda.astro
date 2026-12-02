@@ -1,0 +1,150 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { getAgendaList } from '../lib/db';
+
+const rows = await getAgendaList();
+
+const agenda = rows.map((item) => {
+  const date = new Date(item.event_date);
+  return {
+    id: item.id,
+    day: String(date.getDate()).padStart(2, '0'),
+    month: date.toLocaleDateString('id-ID', { month: 'short' }),
+    title: item.title,
+    time: item.event_time,
+    place: item.location,
+    tag: item.tag,
+    desc: item.description,
+  };
+});
+---
+
+<Layout
+  title="Agenda — Racana Wahid Hasyim"
+  description="Jadwal kegiatan dan agenda Racana Wahid Hasyim Universitas Wahid Hasyim."
+>
+  <PageHero
+    eyebrow="Agenda"
+    title="Jadwal Kegiatan Racana"
+    description="Rencana dan jadwal kegiatan Racana Wahid Hasyim yang dapat diikuti oleh seluruh anggota."
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="agenda-list">
+        {agenda.map((item) => (
+          <article class="agenda-item card">
+            <div class="date-box">
+              <strong>{item.day}</strong>
+              <span>{item.month}</span>
+            </div>
+            <div class="agenda-body">
+              <div class="agenda-top">
+                <h3>{item.title}</h3>
+                <span class="badge badge-green">{item.tag}</span>
+              </div>
+              <p>{item.desc}</p>
+              <div class="agenda-meta">
+                <span><Icon name="calendar" size={16} /> {item.time}</span>
+                <span><Icon name="map-pin" size={16} /> {item.place}</span>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .agenda-list {
+    display: grid;
+    gap: 16px;
+  }
+
+  .agenda-item {
+    display: flex;
+    gap: 22px;
+    padding: 22px 24px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .agenda-item:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .date-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 74px;
+    height: 74px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #14532d, #15803d);
+    color: #fff;
+  }
+
+  .date-box strong {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .date-box span {
+    font-size: 0.75rem;
+    color: var(--heritage-gold);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .agenda-body {
+    flex: 1;
+  }
+
+  .agenda-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .agenda-top h3 {
+    font-size: 1.08rem;
+    color: var(--deep-forest);
+    margin: 0;
+  }
+
+  .agenda-body p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 6px 0 12px;
+  }
+
+  .agenda-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-size: 0.83rem;
+    color: var(--earth-brown);
+    font-weight: 600;
+  }
+
+  .agenda-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  @media (max-width: 560px) {
+    .agenda-item {
+      flex-direction: column;
+      gap: 14px;
+    }
+  }
+</style>

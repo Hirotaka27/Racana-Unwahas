@@ -1,0 +1,49 @@
+export interface Member {
+  id: string;
+  name: string;
+  nim: string;
+  role: string;
+  division: string;
+  angkatan: string;
+  status: string;
+  created_at?: string;
+}
+
+export interface News {
+  id: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  tag: string;
+  author: string;
+  published_at: string;
+  created_at?: string;
+}
+
+export interface Agenda {
+  id: string;
+  title: string;
+  description: string;
+  event_date: string;
+  event_time: string;
+  location: string;
+  tag: string;
+  created_at?: string;
+}
+
+export interface Transaction {
+  id: string;
+  date: string;
+  description: string;
+  category: string;
+  type: 'Masuk' | 'Keluar';
+  amount: number;
+  created_at?: string;
+}
+
+export type MemberInput = Omit<Member, 'id' | 'created_at'>;
+export type NewsInput = Omit<News, 'id' | 'created_at'>;
+export type AgendaInput = Omit<Agenda, 'id' | 'created_at'>;
+export type TransactionInput = Omit<Transaction, 'id' | 'created_at'>;
+
+export type Resource = 'anggota' | 'berita' | 'agenda' | 'keuangan';

@@ -1,0 +1,53 @@
+---
+import type { Transaction } from '../../lib/types';
+
+interface Props {
+  action: string;
+  transaction?: Transaction | null;
+  error?: string;
+  submitLabel?: string;
+}
+
+const { action, transaction = null, error = '', submitLabel = 'Simpan Transaksi' } = Astro.props;
+const today = new Date().toISOString().slice(0, 10);
+---
+
+{error && <div class="alert alert-error">{error}</div>}
+
+<form class="admin-card admin-form" method="POST" action={action}>
+  <div class="form-grid">
+    <div class="field">
+      <label for="date">Tanggal</label>
+      <input id="date" name="date" type="date" required value={transaction?.date ?? today} />
+    </div>
+
+    <div class="field">
+      <label for="type">Jenis Transaksi</label>
+      <select id="type" name="type">
+        {['Masuk', 'Keluar'].map((t) => (
+          <option value={t} selected={transaction?.type === t}>{t}</option>
+        ))}
+      </select>
+    </div>
+
+    <div class="field full">
+      <label for="description">Keterangan</label>
+      <input id="description" name="description" required value={transaction?.description ?? ''} placeholder="Keterangan transaksi" />
+    </div>
+
+    <div class="field">
+      <label for="category">Kategori</label>
+      <input id="category" name="category" value={transaction?.category ?? 'Umum'} placeholder="Umum" />
+    </div>
+
+    <div class="field">
+      <label for="amount">Nominal (Rp)</label>
+      <input id="amount" name="amount" type="number" min="0" step="1" required value={transaction?.amount ?? ''} placeholder="0" />
+    </div>
+  </div>
+
+  <div class="form-footer">
+    <button class="btn btn-green" type="submit">{submitLabel}</button>
+    <a class="btn btn-outline" href="/admin/keuangan">Batal</a>
+  </div>
+</form>

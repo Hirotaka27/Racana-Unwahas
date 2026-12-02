@@ -1,0 +1,78 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getAgendaList, getMembers, getNews, getTransactions } from '../../lib/db';
+
+const [members, news, agenda, transactions] = await Promise.all([
+  getMembers(),
+  getNews(),
+  getAgendaList(),
+  getTransactions(),
+]);
+
+const income = transactions.filter((t) => t.type === 'Masuk').reduce((s, t) => s + Number(t.amount), 0);
+const expense = transactions.filter((t) => t.type === 'Keluar').reduce((s, t) => s + Number(t.amount), 0);
+const balance = income - expense;
+
+const formatRupiah = (n: number) => 'Rp ' + n.toLocaleString('id-ID');
+
+const stats = [
+  { label: 'Total Anggota', value: String(members.length), icon: 'users', href: '/admin/anggota' },
+  { label: 'Berita Publikasi', value: String(news.length), icon: 'newspaper', href: '/admin/berita' },
+  { label: 'Agenda Terjadwal', value: String(agenda.length), icon: 'calendar', href: '/admin/agenda' },
+  { label: 'Saldo Kas', value: formatRupiah(balance), icon: 'wallet', href: '/admin/keuangan' },
+];
+
+const quick = [
+  { href: '/admin/anggota/create', title: 'Tambah Anggota', desc: 'Daftarkan anggota baru ke database.', icon: 'users' },
+  { href: '/admin/berita/create', title: 'Tulis Berita', desc: 'Publikasikan informasi terbaru Racana.', icon: 'newspaper' },
+  { href: '/admin/agenda/create', title: 'Buat Agenda', desc: 'Jadwalkan kegiatan mendatang.', icon: 'calendar' },
+  { href: '/admin/keuangan/create', title: 'Catat Transaksi', desc: 'Tambahkan pemasukan atau pengeluaran.', icon: 'wallet' },
+];
+---
+
+<AdminLayout
+  title="Dashboard"
+  subtitle="Ringkasan data dan akses cepat pengelolaan Racana."
+  active="dashboard"
+>
+  <div class="stat-grid">
+    {stats.map((s) => (
+      <a class="stat-box admin-card" href={s.href}>
+        <span class="icon-tile soft"><Icon name={s.icon} /></span>
+        <span>{s.label}</span>
+        <strong>{s.value}</strong>
+      </a>
+    ))}
+  </div>
+
+  <div class="admin-card" style="padding: 26px;">
+    <h2 style="font-size: 1.1rem; color: var(--deep-forest); margin: 0 0 4px;">Aksi Cepat</h2>
+    <p style="margin: 0 0 20px; color: var(--muted); font-size: 0.88rem;">
+      Setiap aksi membuka halaman terpisah untuk pengisian data.
+    </p>
+    <div class="quick-grid">
+      {quick.map((q) => (
+        <a class="quick-link admin-card" href={q.href}>
+          <span class="icon-tile soft"><Icon name={q.icon} /></span>
+          <span>
+            <strong>{q.title}</strong>
+            <small>{q.desc}</small>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <div class="admin-card" style="margin-top: 22px; padding: 26px;">
+    <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center;">
+      <div>
+        <h2 style="font-size: 1.1rem; color: var(--deep-forest); margin: 0;">Komitmen Transparansi</h2>
+        <p style="margin: 4px 0 0; color: var(--muted); font-size: 0.88rem;">
+          Data keuangan tersimpan di database MySQL (InfinityFree) dan ditampilkan pada halaman publik.
+        </p>
+      </div>
+      <a class="btn btn-green" href="/transparansi/laporan-keuangan">Lihat Laporan Publik</a>
+    </div>
+  </div>
+</AdminLayout>

@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import '../styles/admin.css';
+import Icon from '../components/Icon.astro';
+import { isDatabaseConfigured } from '../lib/db';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  active?: string;
+}
+
+const { title, subtitle = '', active = '' } = Astro.props;
+
+const nav = [
+  { href: '/admin', label: 'Dashboard', icon: 'compass', key: 'dashboard' },
+  { href: '/admin/anggota', label: 'Anggota', icon: 'users', key: 'anggota' },
+  { href: '/admin/berita', label: 'Berita', icon: 'newspaper', key: 'berita' },
+  { href: '/admin/agenda', label: 'Agenda', icon: 'calendar', key: 'agenda' },
+  { href: '/admin/keuangan', label: 'Keuangan', icon: 'wallet', key: 'keuangan' },
+];
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title} — Admin Racana</title>
+  </head>
+  <body>
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <a class="admin-brand" href="/admin">
+          <img src="/logo.svg" alt="Logo Racana" width="40" height="40" />
+          <span>
+            <strong>RACANA ADMIN</strong>
+            <span>WAHID HASYIM</span>
+          </span>
+        </a>
+
+        <span class="admin-nav-label">Manajemen Data</span>
+        <nav class="admin-nav">
+          {nav.map((item) => (
+            <a href={item.href} class:list={[{ active: active === item.key }]}>
+              <Icon name={item.icon} />
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div class="admin-sidebar-foot">
+          <a href="/"><Icon name="arrow-right" size={14} /> Kembali ke situs</a>
+        </div>
+      </aside>
+
+      <main class="admin-main">
+        <div class="admin-topbar">
+          <div>
+            <h1>{title}</h1>
+            {subtitle && <p>{subtitle}</p>}
+          </div>
+          <div class="admin-actions">
+            <slot name="actions" />
+          </div>
+        </div>
+
+        {!isDatabaseConfigured && (
+          <div class="alert alert-warn">
+            <Icon name="shield" size={18} />
+            <span>
+              Database MySQL (InfinityFree) belum dikonfigurasi. Data yang tampil adalah data contoh dan perubahan tidak akan tersimpan.
+              Isi <code>DB_HOST</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>, dan <code>DB_NAME</code> pada file <code>.env</code>, lalu jalankan <code>database/schema.sql</code>.
+            </span>
+          </div>
+        )}
+
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+          const message = form.getAttribute('data-confirm') ?? 'Yakin ingin menghapus data ini?';
+          if (!window.confirm(message)) event.preventDefault();
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,239 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { getMembers } from '../lib/db';
+
+const members = await getMembers();
+
+const angkatanAktif = new Set(members.map((m) => m.angkatan)).size;
+
+const stats = [
+  { label: 'Total Anggota', value: String(members.length), icon: 'users' },
+  { label: 'Anggota Aktif', value: String(members.filter((m) => m.status === 'Aktif').length), icon: 'shield' },
+  { label: 'Calon Anggota', value: String(members.filter((m) => m.status === 'Calon').length), icon: 'compass' },
+  { label: 'Angkatan Aktif', value: String(angkatanAktif), icon: 'tent' },
+];
+---
+
+<Layout
+  title="Database Anggota — Racana Wahid Hasyim"
+  description="Data keanggotaan Racana Wahid Hasyim Universitas Wahid Hasyim."
+>
+  <PageHero
+    eyebrow="Database Anggota"
+    title="Data Keanggotaan Racana"
+    description="Rekapitulasi anggota Racana Wahid Hasyim berdasarkan angkatan, divisi, dan status keanggotaan."
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="stats">
+        {stats.map((s) => (
+          <div class="stat card">
+            <span class="icon-tile soft"><Icon name={s.icon} /></span>
+            <div>
+              <strong>{s.value}</strong>
+              <span>{s.label}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="table-card card">
+        <div class="table-head">
+          <div>
+            <h2>Daftar Anggota</h2>
+            <p>Total {members.length} anggota tercatat pada sistem.</p>
+          </div>
+          <div class="search">
+            <Icon name="users" size={18} />
+            <input type="search" id="member-search" placeholder="Cari nama, NIM, atau divisi..." />
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table id="member-table">
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>NIM</th>
+                <th>Jabatan</th>
+                <th>Divisi</th>
+                <th>Angkatan</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((m) => (
+                <tr data-search={`${m.name} ${m.nim} ${m.division}`.toLowerCase()}>
+                  <td class="name-cell">{m.name}</td>
+                  <td>{m.nim}</td>
+                  <td>{m.role}</td>
+                  <td>{m.division}</td>
+                  <td>{m.angkatan}</td>
+                  <td><span class:list={['badge', m.status === 'Aktif' ? 'badge-green' : 'badge-gold']}>{m.status}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="empty" id="member-empty" hidden>Tidak ada anggota yang cocok dengan pencarian.</p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const input = document.getElementById('member-search') as HTMLInputElement | null;
+  const table = document.getElementById('member-table');
+  const empty = document.getElementById('member-empty');
+
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let visible = 0;
+    table?.querySelectorAll('tbody tr').forEach((row) => {
+      const match = (row as HTMLElement).dataset.search?.includes(q) ?? true;
+      (row as HTMLElement).hidden = !match;
+      if (match) visible++;
+    });
+    if (empty) empty.hidden = visible !== 0;
+  });
+</script>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+  }
+
+  .stat strong {
+    display: block;
+    font-size: 1.4rem;
+    color: var(--deep-forest);
+    line-height: 1.2;
+  }
+
+  .stat span {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .table-card {
+    padding: clamp(20px, 3vw, 32px);
+  }
+
+  .table-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .table-head h2 {
+    font-size: 1.3rem;
+    color: var(--deep-forest);
+    margin: 0 0 4px;
+  }
+
+  .table-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--warm-ivory);
+    color: var(--muted);
+  }
+
+  .search input {
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: 0.88rem;
+    color: var(--text);
+    width: 240px;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    min-width: 640px;
+  }
+
+  th {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    background: var(--warm-ivory);
+  }
+
+  td {
+    padding: 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .name-cell {
+    font-weight: 700;
+    color: var(--deep-forest);
+  }
+
+  .empty {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 900px) {
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .stats {
+      grid-template-columns: 1fr;
+    }
+
+    .search input {
+      width: 100%;
+    }
+
+    .search {
+      width: 100%;
+    }
+  }
+</style>

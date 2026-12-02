@@ -1,0 +1,55 @@
+---
+import type { News } from '../../lib/types';
+
+interface Props {
+  action: string;
+  news?: News | null;
+  error?: string;
+  submitLabel?: string;
+}
+
+const { action, news = null, error = '', submitLabel = 'Simpan Berita' } = Astro.props;
+const today = new Date().toISOString().slice(0, 10);
+---
+
+{error && <div class="alert alert-error">{error}</div>}
+
+<form class="admin-card admin-form" method="POST" action={action}>
+  <div class="form-grid">
+    <div class="field full">
+      <label for="title">Judul Berita</label>
+      <input id="title" name="title" required value={news?.title ?? ''} placeholder="Judul berita" />
+    </div>
+
+    <div class="field">
+      <label for="tag">Kategori</label>
+      <input id="tag" name="tag" value={news?.tag ?? 'Organisasi'} placeholder="Organisasi" />
+    </div>
+
+    <div class="field">
+      <label for="author">Penulis</label>
+      <input id="author" name="author" value={news?.author ?? 'Divisi Humas'} placeholder="Divisi Humas" />
+    </div>
+
+    <div class="field">
+      <label for="published_at">Tanggal Publikasi</label>
+      <input id="published_at" name="published_at" type="date" required value={news?.published_at ?? today} />
+    </div>
+
+    <div class="field full">
+      <label for="excerpt">Ringkasan</label>
+      <textarea id="excerpt" name="excerpt" placeholder="Ringkasan singkat berita">{news?.excerpt ?? ''}</textarea>
+    </div>
+
+    <div class="field full">
+      <label for="content">Isi Berita</label>
+      <span class="hint">Opsional, dapat diisi lengkap untuk halaman detail.</span>
+      <textarea id="content" name="content" style="min-height: 160px;">{news?.content ?? ''}</textarea>
+    </div>
+  </div>
+
+  <div class="form-footer">
+    <button class="btn btn-green" type="submit">{submitLabel}</button>
+    <a class="btn btn-outline" href="/admin/berita">Batal</a>
+  </div>
+</form>

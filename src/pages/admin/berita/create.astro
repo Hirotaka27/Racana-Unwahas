@@ -1,0 +1,35 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import NewsForm from '../../../components/admin/NewsForm.astro';
+import { createNews } from '../../../lib/db';
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const input = {
+    title: String(form.get('title') ?? '').trim(),
+    excerpt: String(form.get('excerpt') ?? '').trim(),
+    content: String(form.get('content') ?? '').trim(),
+    tag: String(form.get('tag') ?? 'Organisasi').trim() || 'Organisasi',
+    author: String(form.get('author') ?? 'Divisi Humas').trim() || 'Divisi Humas',
+    published_at: String(form.get('published_at') ?? ''),
+  };
+
+  if (!input.title || !input.published_at) {
+    error = 'Judul dan tanggal publikasi wajib diisi.';
+  } else {
+    try {
+      await createNews(input);
+      return Astro.redirect('/admin/berita?created=1');
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Gagal menyimpan berita.';
+    }
+  }
+}
+---
+
+<AdminLayout title="Tulis Berita" subtitle="Publikasikan informasi terbaru Racana." active="berita">
+  <a slot="actions" class="btn btn-outline" href="/admin/berita">Kembali</a>
+  <NewsForm action="/admin/berita/create" error={error} submitLabel="Publikasikan" />
+</AdminLayout>

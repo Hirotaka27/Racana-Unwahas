@@ -1,0 +1,186 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { getTransactions } from '../../lib/db';
+
+const transactions = await getTransactions();
+const totalIncome = transactions.filter((t) => t.type === 'Masuk').reduce((s, t) => s + Number(t.amount), 0);
+const totalExpense = transactions.filter((t) => t.type === 'Keluar').reduce((s, t) => s + Number(t.amount), 0);
+const formatRupiah = (n: number) => 'Rp ' + n.toLocaleString('id-ID');
+
+const reports = [
+  {
+    slug: 'laporan-keuangan',
+    icon: 'wallet',
+    title: 'Laporan Keuangan',
+    desc: 'Pemasukan, pengeluaran, saldo, dan bukti transaksi organisasi.',
+  },
+  {
+    slug: 'laporan-program-kerja',
+    icon: 'clipboard',
+    title: 'Laporan Program Kerja',
+    desc: 'Rencana, realisasi, capaian, dan evaluasi setiap program.',
+  },
+  {
+    slug: 'laporan-pertanggungjawaban',
+    icon: 'file-check',
+    title: 'Laporan Pertanggungjawaban',
+    desc: 'LPJ kegiatan, kepanitiaan, dan periode kepengurusan.',
+  },
+  {
+    slug: 'sumber-pendanaan',
+    icon: 'hand-coins',
+    title: 'Sumber Pendanaan',
+    desc: 'Kas organisasi, iuran, donasi, sponsor, dan hibah.',
+  },
+  {
+    slug: 'dokumen-organisasi',
+    icon: 'file-text',
+    title: 'Dokumen Organisasi',
+    desc: 'AD/ART, GBHK, SK kepengurusan, dan peraturan yang dapat dipublikasikan.',
+  },
+  {
+    slug: 'evaluasi-capaian',
+    icon: 'trending-up',
+    title: 'Evaluasi dan Capaian',
+    desc: 'Hasil kegiatan, indikator keberhasilan, kendala, dan tindak lanjut.',
+  },
+];
+
+const summary = [
+  { label: 'Total Pemasukan', value: formatRupiah(totalIncome), icon: 'hand-coins', tone: 'green' },
+  { label: 'Total Pengeluaran', value: formatRupiah(totalExpense), icon: 'wallet', tone: 'brown' },
+  { label: 'Saldo Kas', value: formatRupiah(totalIncome - totalExpense), icon: 'trending-up', tone: 'gold' },
+];
+---
+
+<Layout
+  title="Transparansi — Racana Wahid Hasyim"
+  description="Laporan keuangan dan dokumen publik Racana Wahid Hasyim Universitas Wahid Hasyim."
+>
+  <PageHero
+    eyebrow="Transparansi"
+    title="Terbuka dalam Informasi, Akuntabel dalam Organisasi."
+    description="Akses laporan keuangan, program kerja, dan dokumen organisasi Racana secara terbuka."
+  >
+    <div class="hero-summary">
+      {summary.map((s) => (
+        <div class="hero-stat">
+          <span class="icon-tile gold"><Icon name={s.icon} /></span>
+          <div>
+            <strong>{s.value}</strong>
+            <span>{s.label}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow dark">Laporan Publik</span>
+        <h2>Dokumen &amp; Laporan Organisasi</h2>
+        <p>Setiap laporan dapat diakses untuk mendukung keterbukaan dan akuntabilitas Racana.</p>
+      </div>
+
+      <div class="report-list">
+        {reports.map((r, i) => (
+          <a class="report-item card" href={`/transparansi/${r.slug}`}>
+            <span class="report-index">{String(i + 1).padStart(2, '0')}</span>
+            <span class="icon-tile soft"><Icon name={r.icon} /></span>
+            <span class="report-text">
+              <strong>{r.title}</strong>
+              <small>{r.desc}</small>
+            </span>
+            <Icon name="chevron-right" size={20} class="report-arrow" />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  .hero-stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(245, 243, 235, 0.1);
+    border: 1px solid rgba(245, 243, 235, 0.2);
+  }
+
+  .hero-stat strong {
+    display: block;
+    font-size: 1.05rem;
+  }
+
+  .hero-stat span:not(.icon-tile) {
+    font-size: 0.76rem;
+    color: rgba(245, 243, 235, 0.72);
+  }
+
+  .report-list {
+    display: grid;
+    gap: 14px;
+  }
+
+  .report-item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 24px;
+    text-decoration: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .report-item:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(21, 128, 61, 0.35);
+  }
+
+  .report-index {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--heritage-gold);
+    letter-spacing: 0.05em;
+  }
+
+  .report-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 2px;
+  }
+
+  .report-text strong {
+    color: var(--deep-forest);
+    font-size: 1.02rem;
+  }
+
+  .report-text small {
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+
+  .report-arrow {
+    color: var(--earth-brown);
+  }
+
+  @media (max-width: 560px) {
+    .report-index {
+      display: none;
+    }
+  }
+</style>

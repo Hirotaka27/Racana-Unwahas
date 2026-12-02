@@ -1,0 +1,40 @@
+---
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import MemberForm from '../../../../components/admin/MemberForm.astro';
+import { getMember, updateMember } from '../../../../lib/db';
+
+const { id } = Astro.params;
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const input = {
+    name: String(form.get('name') ?? '').trim(),
+    nim: String(form.get('nim') ?? '').trim(),
+    role: String(form.get('role') ?? 'Anggota').trim() || 'Anggota',
+    division: String(form.get('division') ?? 'Umum').trim() || 'Umum',
+    angkatan: String(form.get('angkatan') ?? '').trim(),
+    status: String(form.get('status') ?? 'Aktif').trim() || 'Aktif',
+  };
+
+  if (!input.name || !input.nim || !input.angkatan) {
+    error = 'Nama, NIM, dan angkatan wajib diisi.';
+  } else if (id) {
+    try {
+      await updateMember(id, input);
+      return Astro.redirect('/admin/anggota?updated=1');
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Gagal memperbarui anggota.';
+    }
+  }
+}
+
+const member = id ? await getMember(id) : null;
+if (!member) return Astro.redirect('/admin/anggota');
+---
+
+<AdminLayout title="Edit Anggota" subtitle={`Perbarui data ${member.name}.`} active="anggota">
+  <a slot="actions" class="btn btn-outline" href="/admin/anggota">Kembali</a>
+  <MemberForm action={`/admin/anggota/${member.id}/edit`} member={member} error={error} submitLabel="Simpan Perubahan" />
+</AdminLayout>
