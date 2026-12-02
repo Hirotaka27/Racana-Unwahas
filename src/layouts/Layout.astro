@@ -25,6 +25,10 @@ const navItems = [
 
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path.startsWith(href);
+
+const user = Astro.locals.user;
+const accountHref = user ? '/admin' : '/login';
+const accountLabel = user ? 'Dashboard' : 'Masuk';
 ---
 
 <!doctype html>
@@ -59,7 +63,15 @@ const isActive = (href: string) =>
               {item.label}
             </a>
           ))}
+          <a href={accountHref} class="nav-link mobile-account">{accountLabel}</a>
         </nav>
+
+        <a class="login-btn" href={accountHref}>
+          {accountLabel}
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>
+          </svg>
+        </a>
       </div>
     </header>
 
@@ -197,6 +209,29 @@ const isActive = (href: string) =>
     color: #fff;
   }
 
+  .mobile-account {
+    display: none;
+  }
+
+  .login-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    background: var(--deep-forest);
+    color: #fff;
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  .login-btn:hover {
+    background: var(--racana-green);
+    transform: translateY(-1px);
+  }
+
   .nav-toggle,
   .nav-burger {
     display: none;
@@ -320,6 +355,18 @@ const isActive = (href: string) =>
 
     .nav-toggle:checked ~ .main-nav {
       display: flex;
+    }
+
+    .login-btn {
+      display: none;
+    }
+
+    .mobile-account {
+      display: flex;
+      margin-top: 6px;
+      background: var(--deep-forest);
+      color: #fff;
+      justify-content: center;
     }
   }
 
