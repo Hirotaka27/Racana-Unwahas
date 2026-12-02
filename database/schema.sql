@@ -1,6 +1,6 @@
 -- ============================================================
--- Racana Wahid Hasyim — Skema Database MySQL (InfinityFree)
--- Jalankan file ini lewat phpMyAdmin pada database InfinityFree.
+-- Racana Wahid Hasyim — Skema Database MySQL (kompatibel TiDB Cloud Serverless)
+-- Jalankan file ini di TiDB Cloud: SQL Editor (atau mysql client dengan TLS).
 -- ============================================================
 
 SET NAMES utf8mb4;

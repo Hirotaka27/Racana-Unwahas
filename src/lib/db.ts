@@ -1,5 +1,6 @@
 import mysql, { type Pool, type RowDataPacket } from 'mysql2/promise';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { seedAgenda, seedMembers, seedNews, seedTransactions } from './seed';
 import type {
   Agenda,
@@ -16,11 +17,19 @@ const env = import.meta.env as Record<string, string | undefined>;
 
 const readEnv = (key: string, fallback = '') => process.env[key] || env[key] || fallback;
 
-const DB_HOST = readEnv('DB_HOST', readEnv('MYSQL_HOST'));
-const DB_PORT = Number(readEnv('DB_PORT', readEnv('MYSQL_PORT', '3306')));
-const DB_USER = readEnv('DB_USER', readEnv('MYSQL_USER'));
-const DB_PASSWORD = readEnv('DB_PASSWORD', readEnv('MYSQL_PASSWORD'));
-const DB_NAME = readEnv('DB_NAME', readEnv('MYSQL_DATABASE'));
+const DB_HOST = readEnv('TIDB_HOST', readEnv('DB_HOST', readEnv('MYSQL_HOST')));
+const DB_PORT = Number(
+  readEnv('TIDB_PORT', readEnv('DB_PORT', readEnv('MYSQL_PORT', '4000'))),
+);
+const DB_USER = readEnv('TIDB_USER', readEnv('DB_USER', readEnv('MYSQL_USER')));
+const DB_PASSWORD = readEnv('TIDB_PASSWORD', readEnv('DB_PASSWORD', readEnv('MYSQL_PASSWORD')));
+const DB_NAME = readEnv('TIDB_DATABASE', readEnv('DB_NAME', readEnv('MYSQL_DATABASE')));
+
+const SSL_FLAG = readEnv('TIDB_ENABLE_SSL', readEnv('DB_SSL', ''));
+const DB_SSL = SSL_FLAG
+  ? SSL_FLAG === 'true'
+  : (/tidbcloud\.com$/i.test(DB_HOST) || DB_PORT === 4000);
+const CA_PATH = readEnv('TIDB_CA_PATH', readEnv('DB_SSL_CA'));
 
 export const isDatabaseConfigured = Boolean(DB_HOST && DB_USER && DB_NAME);
 
@@ -37,8 +46,17 @@ function getPool(): Pool | null {
       database: DB_NAME,
       waitForConnections: true,
       connectionLimit: 5,
+      maxIdle: 5,
+      enableKeepAlive: true,
       dateStrings: true,
       charset: 'utf8mb4',
+      ssl: DB_SSL
+        ? {
+            minVersion: 'TLSv1.2',
+            rejectUnauthorized: true,
+            ...(CA_PATH ? { ca: readFileSync(CA_PATH) } : {}),
+          }
+        : undefined,
     });
   }
   return pool;
@@ -48,7 +66,7 @@ function requirePool(): Pool {
   const db = getPool();
   if (!db) {
     throw new Error(
-      'Database belum dikonfigurasi. Isi DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, dan DB_NAME pada file .env terlebih dahulu.',
+      'Database belum dikonfigurasi. Isi TIDB_HOST, TIDB_PORT, TIDB_USER, TIDB_PASSWORD, dan TIDB_DATABASE pada file .env terlebih dahulu.',
     );
   }
   return db;
