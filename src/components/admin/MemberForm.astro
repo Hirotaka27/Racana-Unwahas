@@ -43,7 +43,7 @@ const { action, member = null, error = '', submitLabel = 'Simpan Anggota' } = As
     <div class="field">
       <label for="status">Status</label>
       <select id="status" name="status">
-        {['Aktif', 'Calon', 'Nonaktif'].map((s) => (
+        {['Aktif', 'Calon', 'Purna'].map((s) => (
           <option value={s} selected={member?.status === s}>{s}</option>
         ))}
       </select>

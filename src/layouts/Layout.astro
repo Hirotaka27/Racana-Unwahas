@@ -21,6 +21,7 @@ const navItems = [
   { href: '/organisasi', label: 'Organisasi' },
   { href: '/transparansi', label: 'Transparansi' },
   { href: '/dokumentasi', label: 'Dokumentasi' },
+  { href: '/permohonan-surat', label: 'Surat' },
 ];
 
 const isActive = (href: string) =>
@@ -37,7 +38,7 @@ const accountLabel = user ? 'Dashboard' : 'Masuk';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" type="image/jpeg" href="/logo-racana.jpeg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
   </head>
@@ -45,7 +46,7 @@ const accountLabel = user ? 'Dashboard' : 'Masuk';
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="/">
-          <img src="/logo.svg" alt="Logo Racana Wahid Hasyim" width="46" height="46" />
+          <img src="/logo-racana.jpeg" alt="Logo Racana Wahid Hasyim" width="46" height="46" />
           <span class="brand-text">
             <strong>RACANA WAHID HASYIM</strong>
             <small>UNIVERSITAS WAHID HASYIM</small>
@@ -83,7 +84,7 @@ const accountLabel = user ? 'Dashboard' : 'Masuk';
       <div class="container footer-grid">
         <div>
           <div class="footer-brand">
-            <img src="/logo.svg" alt="" width="42" height="42" />
+            <img src="/logo-racana.jpeg" alt="" width="42" height="42" />
             <div>
               <strong>RACANA WAHID HASYIM</strong>
               <span>Universitas Wahid Hasyim</span>

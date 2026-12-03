@@ -1,0 +1,175 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { deleteLetterRequest, getLetterRequests, updateLetterStatus } from '../../../lib/db';
+import type { LetterStatus } from '../../../lib/types';
+
+const statuses: LetterStatus[] = ['Menunggu', 'Diproses', 'Selesai', 'Ditolak'];
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = String(form.get('id') ?? '');
+  const action = String(form.get('_action') ?? '');
+
+  if (id && action === 'status') {
+    const status = String(form.get('status') ?? 'Menunggu') as LetterStatus;
+    if (!statuses.includes(status)) {
+      error = 'Status tidak valid.';
+    } else {
+      try {
+        await updateLetterStatus(id, status);
+        return Astro.redirect('/admin/surat?updated=1');
+      } catch (e) {
+        error = e instanceof Error ? e.message : 'Gagal memperbarui status.';
+      }
+    }
+  }
+
+  if (id && action === 'delete') {
+    try {
+      await deleteLetterRequest(id);
+      return Astro.redirect('/admin/surat?deleted=1');
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Gagal menghapus permohonan.';
+    }
+  }
+}
+
+const requests = await getLetterRequests();
+const params = Astro.url.searchParams;
+const notice = params.get('deleted')
+  ? 'Permohonan berhasil dihapus.'
+  : params.get('updated')
+    ? 'Status permohonan berhasil diperbarui.'
+    : '';
+
+const badge = (status: LetterStatus) =>
+  status === 'Selesai' ? 'badge-green' : status === 'Menunggu' ? 'badge-gold' : 'badge-brown';
+
+const formatDate = (value?: string) =>
+  value
+    ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+    : '-';
+---
+
+<AdminLayout
+  title="Permohonan Surat"
+  subtitle={`${requests.length} permohonan masuk dari formulir publik.`}
+  active="surat"
+>
+  {error && <div class="alert alert-error">{error}</div>}
+  {notice && <div class="alert alert-info">{notice}</div>}
+
+  <div class="admin-card">
+    <div class="table-toolbar">
+      <div>
+        <h2>Daftar Permohonan</h2>
+        <p>Kelola status pengajuan surat anggota.</p>
+      </div>
+      <input type="search" id="table-search" placeholder="Cari nama, NIM, atau jenis surat..." />
+    </div>
+
+    {requests.length === 0 ? (
+      <div class="admin-empty">Belum ada permohonan surat.</div>
+    ) : (
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Pemohon</th>
+              <th>Jenis Surat</th>
+              <th>Keperluan</th>
+              <th>Kontak</th>
+              <th>Tanggal</th>
+              <th>Status</th>
+              <th style="text-align: right;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {requests.map((r) => (
+              <tr data-search={`${r.name} ${r.nim} ${r.letter_type}`.toLowerCase()}>
+                <td>
+                  <span class="cell-title">{r.name}</span>
+                  <span class="sub">{r.nim}</span>
+                </td>
+                <td>{r.letter_type}</td>
+                <td class="purpose">{r.purpose}</td>
+                <td>
+                  <span class="sub">{r.email}</span>
+                  {r.phone && <span class="sub">{r.phone}</span>}
+                </td>
+                <td>{formatDate(r.created_at)}</td>
+                <td><span class:list={['badge', badge(r.status)]}>{r.status}</span></td>
+                <td>
+                  <div class="row-actions">
+                    <form method="POST" class="status-form">
+                      <input type="hidden" name="_action" value="status" />
+                      <input type="hidden" name="id" value={r.id} />
+                      <select name="status" aria-label="Ubah status">
+                        {statuses.map((s) => (
+                          <option value={s} selected={r.status === s}>{s}</option>
+                        ))}
+                      </select>
+                      <button class="icon-btn" type="submit" title="Simpan status">
+                        <Icon name="save" />
+                      </button>
+                    </form>
+                    <form method="POST" data-confirm={`Hapus permohonan dari ${r.name}?`}>
+                      <input type="hidden" name="_action" value="delete" />
+                      <input type="hidden" name="id" value={r.id} />
+                      <button class="icon-btn danger" type="submit" title="Hapus">
+                        <Icon name="trash" />
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+</AdminLayout>
+
+<style>
+  .sub {
+    display: block;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .purpose {
+    max-width: 240px;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .status-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .status-form select {
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--warm-ivory);
+    font: inherit;
+    font-size: 0.78rem;
+    color: var(--text);
+  }
+</style>
+
+<script>
+  const input = document.getElementById('table-search') as HTMLInputElement | null;
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLTableRowElement>('.admin-table tbody tr').forEach((row) => {
+      row.hidden = !(row.dataset.search?.includes(q) ?? true);
+    });
+  });
+</script>

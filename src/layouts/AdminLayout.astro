@@ -18,6 +18,7 @@ const nav = [
   { href: '/admin/berita', label: 'Berita', icon: 'newspaper', key: 'berita' },
   { href: '/admin/agenda', label: 'Agenda', icon: 'calendar', key: 'agenda' },
   { href: '/admin/keuangan', label: 'Keuangan', icon: 'wallet', key: 'keuangan' },
+  { href: '/admin/surat', label: 'Permohonan Surat', icon: 'mail', key: 'surat' },
   { href: '/admin/pengguna', label: 'Pengguna', icon: 'shield', key: 'pengguna' },
 ];
 
@@ -30,7 +31,7 @@ const user = Astro.locals.user;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" type="image/jpeg" href="/logo-racana.jpeg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title} — Admin Racana</title>
   </head>
@@ -38,7 +39,7 @@ const user = Astro.locals.user;
     <div class="admin-shell">
       <aside class="admin-sidebar">
         <a class="admin-brand" href="/admin">
-          <img src="/logo.svg" alt="Logo Racana" width="40" height="40" />
+          <img src="/logo-racana.jpeg" alt="Logo Racana" width="40" height="40" />
           <span>
             <strong>RACANA ADMIN</strong>
             <span>WAHID HASYIM</span>

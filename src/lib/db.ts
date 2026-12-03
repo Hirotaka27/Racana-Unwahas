@@ -5,6 +5,9 @@ import { seedAgenda, seedMembers, seedNews, seedTransactions } from './seed';
 import type {
   Agenda,
   AgendaInput,
+  LetterRequest,
+  LetterRequestInput,
+  LetterStatus,
   Member,
   MemberInput,
   News,
@@ -315,6 +318,35 @@ export async function getSessionUser(token: string): Promise<SafeUser | null> {
 
 export async function deleteSession(token: string): Promise<void> {
   await query('DELETE FROM sessions WHERE token = ?', [token]);
+}
+
+/* -------------------------- Permohonan Surat ------------------------- */
+
+export async function getLetterRequests(): Promise<LetterRequest[]> {
+  if (!isDatabaseConfigured) return [];
+  try {
+    return await query<LetterRequest & RowDataPacket>(
+      'SELECT * FROM letter_requests ORDER BY created_at DESC',
+    );
+  } catch (error) {
+    console.error('[mysql] getLetterRequests:', (error as Error).message);
+    return [];
+  }
+}
+
+export async function createLetterRequest(input: LetterRequestInput): Promise<void> {
+  await query(
+    'INSERT INTO letter_requests (id, name, nim, email, phone, letter_type, purpose, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    [randomUUID(), input.name, input.nim, input.email, input.phone, input.letter_type, input.purpose, 'Menunggu'],
+  );
+}
+
+export async function updateLetterStatus(id: string, status: LetterStatus): Promise<void> {
+  await query('UPDATE letter_requests SET status = ? WHERE id = ?', [status, id]);
+}
+
+export async function deleteLetterRequest(id: string): Promise<void> {
+  await query('DELETE FROM letter_requests WHERE id = ?', [id]);
 }
 
 /* ------------------------------ Helper ------------------------------- */

@@ -65,3 +65,19 @@ export interface UserInput {
   role: string;
   password?: string;
 }
+
+export type LetterStatus = 'Menunggu' | 'Diproses' | 'Selesai' | 'Ditolak';
+
+export interface LetterRequest {
+  id: string;
+  name: string;
+  nim: string;
+  email: string;
+  phone: string;
+  letter_type: string;
+  purpose: string;
+  status: LetterStatus;
+  created_at?: string;
+}
+
+export type LetterRequestInput = Omit<LetterRequest, 'id' | 'status' | 'created_at'>;

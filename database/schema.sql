@@ -48,6 +48,18 @@ CREATE TABLE IF NOT EXISTS transactions (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS letter_requests (
+  id VARCHAR(36) NOT NULL PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  nim VARCHAR(30) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  phone VARCHAR(40) NOT NULL DEFAULT '',
+  letter_type VARCHAR(100) NOT NULL,
+  purpose TEXT NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'Menunggu',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS users (
   id VARCHAR(36) NOT NULL PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
@@ -68,7 +80,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 -- ------------------------------------------------------------
 -- Data contoh (opsional, aman dijalankan berulang)
 -- ------------------------------------------------------------
--- Akun admin bawaan (email: admin@racana.local / password: racana2026)
+-- Akun admin bawaan (email: admin@racana.unwahas.id / password: racana2026)
 -- Segera ganti password setelah login pertama.
 INSERT IGNORE INTO users (id, name, email, password_hash, role) VALUES
   ('u-001', 'Admin Racana', 'admin@racana.unwahas.id', '$2b$10$WkuHKoV8pvJoh2V.noWYtu0VUNLtwY/X/syFQjuNxYlMBcVPKPduS', 'admin');

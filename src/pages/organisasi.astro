@@ -36,6 +36,53 @@ const values = [
     description="Mengenal susunan pengurus, divisi, dan nilai yang menjadi landasan Racana Wahid Hasyim."
   />
 
+  <section class="section" style="padding-bottom: 0;">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow dark">Bagan Organisasi</span>
+        <h2>Struktur Kepengurusan Racana</h2>
+        <p>Alur koordinasi dari dewan pembina hingga divisi kerja.</p>
+      </div>
+
+      <div class="org-chart card">
+        <div class="org-level">
+          <div class="org-node top">
+            <strong>Dewan Pembina</strong>
+            <span>Pembina &amp; Pelatih Racana</span>
+          </div>
+        </div>
+        <div class="org-connector"></div>
+        <div class="org-level">
+          <div class="org-node lead">
+            <strong>Ketua Racana</strong>
+            <span>Ahmad Fauzan</span>
+          </div>
+        </div>
+        <div class="org-connector"></div>
+        <div class="org-level">
+          <div class="org-node">
+            <strong>Wakil Ketua</strong>
+            <span>Siti Nur Aisyah</span>
+          </div>
+          <div class="org-node">
+            <strong>Sekretaris</strong>
+            <span>Bagas Prakoso</span>
+          </div>
+          <div class="org-node">
+            <strong>Bendahara</strong>
+            <span>Dewi Lestari</span>
+          </div>
+        </div>
+        <div class="org-connector"></div>
+        <div class="org-level">
+          {divisions.map((d) => (
+            <div class="org-node small">{d.name.replace('Divisi ', '')}</div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section">
     <div class="container">
       <div class="section-head">
@@ -203,5 +250,79 @@ const values = [
     .core-grid {
       grid-template-columns: 1fr;
     }
+  }
+
+  .org-chart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(24px, 4vw, 40px);
+  }
+
+  .org-level {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .org-node {
+    padding: 12px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--warm-ivory);
+    text-align: center;
+    min-width: 150px;
+  }
+
+  .org-node strong {
+    display: block;
+    color: var(--deep-forest);
+    font-size: 0.9rem;
+  }
+
+  .org-node span {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .org-node.top {
+    background: var(--deep-forest);
+    border-color: var(--deep-forest);
+  }
+
+  .org-node.top strong {
+    color: #fff;
+  }
+
+  .org-node.top span {
+    color: rgba(245, 243, 235, 0.72);
+  }
+
+  .org-node.lead {
+    background: var(--racana-green);
+    border-color: var(--racana-green);
+  }
+
+  .org-node.lead strong,
+  .org-node.lead span {
+    color: #fff;
+  }
+
+  .org-node.small {
+    min-width: 0;
+    padding: 9px 16px;
+    font-size: 0.8rem;
+    color: var(--deep-forest);
+    font-weight: 600;
+    background: rgba(21, 128, 61, 0.08);
+    border-color: rgba(21, 128, 61, 0.2);
+  }
+
+  .org-connector {
+    width: 2px;
+    height: 24px;
+    background: var(--line);
   }
 </style>
